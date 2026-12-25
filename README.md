@@ -18,4 +18,4 @@
 - `feat/b-ai-kg-rag`：組員 B 開發分支。
 - `feat/c-conflict-ui`：組員 C 開發分支。
 - `exp/evaluation`：三人共同進行四種方法與約 30 個案例實驗評估的分支。
-- 每次開始工作前先更新 `main` 並同步(複製GitHub網址，pull到VsCode)到自己的分支，完成一小段進度就 commit 與 push；每週固定檢視一次程式執行、資料正確性與下一步分工。
+- 每次開始工作前先更新 `main` 並同步(複製GitHub網址，clone到VsCode)到自己的分支，完成一小段進度就 commit 與 push；每週固定檢視一次程式執行、資料正確性與下一步分工。
