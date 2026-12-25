@@ -13,8 +13,8 @@
 - 欄位名稱由三人共同確認後固定，避免各自修改格式。
 
 ## Git 分支與協作規範
-- `main`(主要支線)：保持可正常執行的穩定版本與共用設定檔。
-- `feat/a-pdf-parser`：組員 A 開發分支(分支:自己取branch名稱)。
+- `main`(主要支線)：保持可正常執行的穩定版本與共用設定檔(分支:自己取branch名稱)。
+- `feat/a-pdf-parser`：組員 A 開發分支。
 - `feat/b-ai-kg-rag`：組員 B 開發分支。
 - `feat/c-conflict-ui`：組員 C 開發分支。
 - `exp/evaluation`：三人共同進行四種方法與約 30 個案例實驗評估的分支。
