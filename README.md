@@ -3,8 +3,8 @@
 本專案建立一個網頁工具，讓使用者上傳兩份以上官方公開的真實金融契約 PDF，自動整理條款、比較差異，並標記可能需要注意的衝突與資訊不足。
 
 ## 三人分工與主要檔案
-- 組員 A（PDF 解析與人工標註）：負責蒐集契約、建立來源清單、撰寫 `src/pdf_parser.py` 逐頁擷取文字與頁碼，並整理至少 10 條人工標註作為基準
-- 組員 B（AI 結構化、RAG 與知識圖譜）：負責 `src/ai_extraction.py`、`src/rag.py`、`src/knowledge_graph.py`，固定輸出欄位並標記未知資訊，建立關係圖。
+-組員 A（PDF 解析、資料結構化與人工標註）：負責蒐集四家保險公司共 9 份保單 PDF、撰寫 `src/pdf_parser.py` 進行逐頁文字擷取與資料清洗，分離條款與附表並輸出 V15 Excel／JSON，同時提供 `parse_pdf()` 介面與人工標註作為基準。
+- 組員 B（AI 前處理、知識圖譜與 RAG 比對）：負責 `loader.py`、`normalizer.py`、`graph_builder.py`、`simple_rag.py` 與 `run_compare.py`，讀取 A 交付的結構化 JSON，標記 `amount_needs_review` 與 `category_is_other`、建立 NetworkX 關係圖，並串接本機 Ollama 產出跨保單條款比對結果。
 - 組員 C（衝突比對與 Streamlit 網頁）：負責 `src/conflict_detection.py` 與 `app.py`，比對同一保障項目並分類為「一致、條件不同、可能衝突、資訊不足」，於網頁呈現結果與原文頁碼。
 
 ## 模組交接欄位約定
