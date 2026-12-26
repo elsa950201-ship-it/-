@@ -137,3 +137,76 @@ else:
             st.dataframe(filtered, width="stretch")
     except Exception as exc:
         st.error(f"資訊不足：讀取或比對結構化資料時發生錯誤（{exc}）。")
+
+# === INTERACTIVE_QA_BLOCK ===
+import pandas as pd
+
+st.divider()
+st.subheader("互動式條款查詢與原文對照")
+
+_csv_path = Path(__file__).resolve().parent / "conflict_results_v15.csv"
+_df_source = None
+
+if _csv_path.exists():
+    _df_source = pd.read_csv(_csv_path)
+else:
+    for _name in ("findings_df", "df_filtered", "result_df", "df", "findings"):
+        _obj = globals().get(_name)
+        if isinstance(_obj, pd.DataFrame) and not _obj.empty:
+            _df_source = _obj
+            break
+        if isinstance(_obj, list) and _obj:
+            _df_source = pd.DataFrame(_obj)
+            break
+
+if _df_source is None or _df_source.empty:
+    st.info(f"目前尚未載入比對結果資料，請確認檔案是否存在：{_csv_path}")
+else:
+    q_cols = st.columns(3)
+    preset = st.session_state.get("qa_preset", "全部")
+    if q_cols[0].button("看可能衝突"):
+        preset = "可能衝突"
+    if q_cols[1].button("看條件不同"):
+        preset = "條件不同"
+    if q_cols[2].button("看全部條款"):
+        preset = "全部"
+    st.session_state["qa_preset"] = preset
+
+    keyword = st.text_input(
+        "輸入想問的關鍵字或情境（例如：住院、取消、除外、延誤）",
+        value="",
+        placeholder="留空則依上方按鈕顯示",
+    ).strip()
+
+    view_df = _df_source.copy()
+    status_col = next((c for c in ("status", "判定結果", "result", "category", "level") if c in view_df.columns), None)
+    if preset != "全部" and status_col:
+        view_df = view_df[view_df[status_col].astype(str).str.contains(preset, na=False)]
+
+    if keyword:
+        mask = pd.Series(False, index=view_df.index)
+        for col in view_df.columns:
+            mask = mask | view_df[col].astype(str).str.contains(keyword, case=False, na=False)
+        view_df = view_df[mask]
+
+    st.caption(f"符合條件共 {len(view_df)} 筆")
+    st.dataframe(view_df, use_container_width=True, hide_index=True)
+
+    if not view_df.empty:
+        options = [
+            f"#{i+1} | " + " / ".join(str(row.get(c, "")) for c in list(view_df.columns)[:3] if pd.notna(row.get(c)))
+            for i, (_, row) in enumerate(view_df.head(50).iterrows())
+        ]
+        picked_idx = st.selectbox("點選一筆條款查看明細與頁碼", range(len(options)), format_func=lambda i: options[i])
+        picked_row = view_df.iloc[picked_idx]
+        with st.expander("展開條款詳情與原文線索", expanded=True):
+            for col, val in picked_row.items():
+                if pd.notna(val) and str(val).strip():
+                    st.markdown(f"**{col}**：{val}")
+
+    st.download_button(
+        "下載目前篩選結果 CSV",
+        data=view_df.to_csv(index=False).encode("utf-8-sig"),
+        file_name="filtered_conflict_results.csv",
+        mime="text/csv",
+    )
