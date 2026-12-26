@@ -1,3 +1,4 @@
+from pathlib import Path
 from difflib import SequenceMatcher
 import fitz
 import pandas as pd
@@ -93,3 +94,46 @@ elif len(uploaded_files) == 1:
     st.warning("目前只有 1 份 PDF，請再多上傳至少 1 份才能比對。")
 else:
     st.info("請上傳 2 份以上的保單 PDF 開始比對。")
+
+
+# === V15 Conflict Detection Section ===
+st.divider()
+st.subheader("結構化條款衝突比對（V15）")
+
+json_path = Path("data/正式九份保單資料結構化_V15.json")
+if not json_path.exists():
+    st.warning("資訊不足：找不到 data/正式九份保單資料結構化_V15.json，請先確認資料檔位置。")
+else:
+    try:
+        from src.conflict_detection import load_clause_records, detect_conflicts
+
+        records = load_clause_records(json_path)
+        same_type = st.checkbox("僅比對同險種保單（建議開啟，避免跨險種誤判）", value=True)
+        findings = detect_conflicts(records, same_type_only=same_type)
+
+        if not findings:
+            st.info("資訊不足：目前沒有可比對的條款配對。")
+        else:
+            status_options = ["全部", "一致", "條件不同", "可能衝突", "資訊不足"]
+            selected_status = st.selectbox("篩選判定結果", status_options, index=0)
+
+            sources = sorted({
+                s for r in findings for s in (r.get("來源A", ""), r.get("來源B", "")) if s
+            })
+            selected_source = st.selectbox("篩選保單來源", ["全部"] + sources, index=0)
+
+            filtered = [
+                r for r in findings
+                if (selected_status == "全部" or r.get("判定結果") == selected_status)
+                and (selected_source == "全部" or selected_source in (r.get("來源A"), r.get("來源B")))
+            ]
+
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("一致", sum(1 for r in findings if r.get("判定結果") == "一致"))
+            c2.metric("條件不同", sum(1 for r in findings if r.get("判定結果") == "條件不同"))
+            c3.metric("可能衝突", sum(1 for r in findings if r.get("判定結果") == "可能衝突"))
+            c4.metric("資訊不足", sum(1 for r in findings if r.get("判定結果") == "資訊不足"))
+
+            st.dataframe(filtered, width="stretch")
+    except Exception as exc:
+        st.error(f"資訊不足：讀取或比對結構化資料時發生錯誤（{exc}）。")
