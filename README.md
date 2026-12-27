@@ -1,22 +1,21 @@
-# AI 金融契約智慧分析（組員 C：網頁介面與條款比對）
+# AI 金融契約智慧分析系統（三人協作版）
 
-## 專案功能
-- PDF 上傳與初步比對：透過 Streamlit 網頁上傳兩份以上的保單 PDF，進行文字讀取與差異檢視。
-- 結構化條款衝突比對（V15）：讀取 data/正式九份保單資料結構化_V15.json 中的條款資料，依條款編號與險種進行配對，並分類為一致、條件不同、可能衝突、資訊不足。
-- 互動篩選與原文溯源：支援依僅比對同險種、判定結果、保單來源篩選，並保留起始／結束頁碼供回查原文。
+本專案建立一個網頁工具，讓使用者上傳兩份以上官方公開的真實金融契約 PDF，自動整理條款、比較差異，並標記可能需要注意的衝突與資訊不足。
 
-## 環境安裝與啟動方式
-1. 安裝套件：pip install streamlit pandas openpyxl
-2. 確認本機 data/ 資料夾內已放入 正式九份保單資料結構化_V15.json（data/ 已透過 .gitignore 排除，不會上傳至 GitHub）。
-3. 啟動網頁：python -m streamlit run app.py
-4. 瀏覽器開啟 http://localhost:8501 即可操作。
+## 三人分工與主要檔案
+-組員 A（PDF 解析、資料結構化與人工標註）：負責蒐集四家保險公司共 9 份保單 PDF、撰寫 `src/pdf_parser.py` 進行逐頁文字擷取與資料清洗，分離條款與附表並輸出 V15 Excel／JSON，同時提供 `parse_pdf()` 介面與人工標註作為基準。
+- 組員 B（AI 前處理、知識圖譜與 RAG 比對）：負責 `loader.py`、`normalizer.py`、`graph_builder.py`、`simple_rag.py` 與 `run_compare.py`，讀取 A 交付的結構化 JSON，標記 `amount_needs_review` 與 `category_is_other`、建立 NetworkX 關係圖，並串接本機 Ollama 產出跨保單條款比對結果。
+- 組員 C（衝突比對與 Streamlit 網頁）：負責 `src/conflict_detection.py` 與 `app.py`，比對同一保障項目並分類為「一致、條件不同、可能衝突、資訊不足」，於網頁呈現結果與原文頁碼。
 
-## 主要檔案說明
-- app.py：Streamlit 網頁介面（含 PDF 上傳區與 V15 結構化條款衝突比對區）
-- src/conflict_detection.py：條款讀取、同險種過濾與四類判定邏輯
-- .gitignore：排除大型資料檔（data/）與備份檔（app.py.bak）
+## 模組交接欄位約定
+- A 交給 B：文件編號、頁碼、原文。
+- B 交給 C：條款編號、分類、條件、原文、頁碼。
+- 欄位名稱由三人共同確認後固定，避免各自修改格式。
 
-## 目前限制與注意事項
-- 同險種過濾預設開啟，避免跨險種條款撞號誤判。
-- 主契約與批註條款本質上可能存在覆蓋關係，標記「可能衝突」僅供人工複核提醒，不代表最終理賠判定。
-- V15 初步比對結果（同險種）：一致 21 筆、條件不同 153 筆、可能衝突 105 筆、資訊不足 0 筆。
+## Git 分支與協作規範
+- `main`(主要支線)：保持可正常執行的穩定版本與共用設定檔(分支:自己取branch名稱)。
+- `feat/a-pdf-parser`：組員 A 開發分支。
+- `feat/b-ai-kg-rag`：組員 B 開發分支。
+- `feat/c-conflict-ui`：組員 C 開發分支。
+- `exp/evaluation`：三人共同進行四種方法與約 30 個案例實驗評估的分支。
+- 每次開始工作前先更新 `main` 並同步(複製GitHub網址，clone到VsCode)到自己的分支，完成一小段進度就 commit 與 push；每週固定檢視一次程式執行、資料正確性與下一步分工。
