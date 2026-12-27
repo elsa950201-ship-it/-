@@ -7,7 +7,10 @@ import json
 import time
 from pathlib import Path
 import urllib.request
-from simple_rag import retrieve_by_category
+try:
+    from .simple_rag import retrieve_by_category
+except ImportError:
+    from simple_rag import retrieve_by_category
 
 CLAUSES_PATH = Path("outputs/clauses.json")
 OUT_PATH = Path("outputs/model_compare.json")
@@ -18,7 +21,7 @@ MODELS = [
 ]
 
 
-def ask_ollama(model, prompt, timeout=180):
+def ask_ollama(model, prompt, timeout=180, output_format=None):
     payload = {
         "model": model,
         "messages": [
@@ -35,6 +38,10 @@ def ask_ollama(model, prompt, timeout=180):
         "stream": False,
         "options": {"temperature": 0.1},
     }
+    
+    if output_format is not None:
+        payload["format"] = output_format
+     
     req = urllib.request.Request(
         OLLAMA_URL,
         data=json.dumps(payload).encode("utf-8"),
