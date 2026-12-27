@@ -1,6 +1,5 @@
-可能會需要先下載啦，不會用到就不用下載
+#可能會需要先下載啦，不會用到就不用下載
 pymupdf
 streamlit
 networkx
 pandas
-python-dotenv
