@@ -62,6 +62,7 @@ python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 本機網站：http://127.0.0.1:8501
+資料檔案夾:https://drive.google.com/drive/folders/1VD-KoBLERvRMg6jLR8TIJjRIUYCldNrz
 
 ## 五、研究成果
 
